@@ -96,3 +96,69 @@ Consultar la [guía de implementación](DOCS/deployment.md) para configurar el v
 ## Fuente y limitaciones
 
 Datos © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), bajo ODbL. Extracción mediante [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API). Los objetos cartográficos no equivalen necesariamente a establecimientos físicos únicos. La cobertura depende de aportes comunitarios; una edición no prueba un cambio comercial real. Los indicadores no representan ventas, demanda ni participación de mercado por facturación. La API pública no ofrece disponibilidad garantizada.
+
+
+## Evidencias visuales del dashboard
+
+### Executive Overview
+
+![Executive Overview](IMAGES/executive_overview.png)
+
+### Brand Intelligence
+
+![Brand Intelligence](IMAGES/brand_intelligence.png)
+
+- 883 cambios de bandera observados.
+- 830 objetos OSM con cambios de marca.
+- YPF representa el 31,37% de los registros mapeados.
+
+### Geospatial Intelligence
+
+![Geospatial Intelligence](IMAGES/geospatial_intelligence.png)
+
+### Fuel Intelligence
+
+![Fuel Intelligence](IMAGES/fuel_intelligence.png)
+
+- 6 tipos de combustibles analizados.
+- 43,85% de cobertura de información.
+
+## Evidencias técnicas
+
+### Ejecución integral del pipeline
+
+![Pipeline Success](IMAGES/pipeline_success.png)
+
+Ejecución manual satisfactoria en 12 minutos y 18 segundos.
+
+### Data Quality
+
+![Quality Results](IMAGES/quality_results.png)
+
+Resumen visual de los resultados SQL del run
+291091954642409.
+
+| Capa | Controles | Aprobados | Fallidos |
+|---|---:|---:|---:|
+| Bronze | 4 | 4 | 0 |
+| Silver | 12 | 12 | 0 |
+| Gold | 16 | 16 | 0 |
+| Views | 8 | 8 | 0 |
+| **Total** | **40** | **40** | **0** |
+
+### Validación de idempotencia Gold
+
+Comparación mediante Delta Time Travel (versión 2)
+y exceptAll bidireccional contra las tablas reprocesadas.
+
+| Tabla | Antes | Después | Diferencias | Estado |
+|---|---:|---:|---:|---|
+| dim_province | 25 | 25 | 0 | PASS |
+| dim_date | 2557 | 2557 | 0 | PASS |
+| dim_fuel | 6 | 6 | 0 | PASS |
+| dim_station | 11566 | 11566 | 0 | PASS |
+| fact_station_fuel_snapshot | 213576 | 213576 | 0 | PASS |
+| **Total** | **227730** | **227730** | **0** | **PASS** |
+
+El reprocesamiento probado no produjo registros
+agregados, eliminados ni modificados.
