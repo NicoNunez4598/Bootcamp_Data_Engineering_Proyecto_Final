@@ -1,6 +1,8 @@
 # Argentina Fuel & Geospatial Intelligence
 
-Proyecto final de Data Engineering | Argentina | OpenStreetMap
+**Proyecto final de Data Engineering · Argentina · OpenStreetMap**
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![Apache Spark](https://img.shields.io/badge/Apache%20Spark-E25A1C?logo=apachespark&logoColor=white) ![Databricks](https://img.shields.io/badge/Databricks-FF3621?logo=databricks&logoColor=white) ![Delta Lake](https://img.shields.io/badge/Delta%20Lake-003366) ![AWS S3](https://img.shields.io/badge/AWS-S3-232F3E)
 
 Pipeline batch de inteligencia territorial para analizar la presencia de marcas, la evolución histórica y la oferta registrada de combustibles en estaciones de servicio. Integra una API pública con AWS S3, Databricks Serverless y Delta Lake, desde la ingesta hasta un dashboard analítico.
 
@@ -21,15 +23,7 @@ Pipeline batch de inteligencia territorial para analizar la presencia de marcas,
 
 ## Arquitectura y tecnologías
 
-```mermaid
-flowchart LR
- A[Overpass API] --> B[AWS S3 Landing]
- B --> C[Bronze Delta]
- C --> D[Silver Delta]
- D --> E[Gold Star Schema]
- E --> F[8 vistas SQL]
- F --> G[AI/BI Dashboard]
-```
+![Arquitectura de datos](IMAGES/architecture.png)
 
 Python y requests para extracción; PySpark y Spark SQL para transformación; Unity Catalog y Delta Lake para almacenamiento y gobierno; Lakeflow Jobs para orquestación; GitHub para versionado. No se utiliza Pandas en el pipeline.
 
@@ -45,14 +39,47 @@ Python y requests para extracción; PySpark y Spark SQL para transformación; Un
 | `JOBS` | [Configuración del Job](JOBS/job_fuel_pipeline.yml) |
 | `DASHBOARD` | [Definición AI/BI](DASHBOARD/fuel_intelligence.lvdash.json) |
 | `DOCS` | Documentación técnica |
+| `IMAGES` | Diagramas de arquitectura, modelo y orquestación |
 
-## Modelo y operación
+## Modelo dimensional
 
-Modelo estrella con dimensiones de estación (SCD Type 2), fecha, jurisdicción y combustible. La tabla de hechos representa un objeto OSM por combustible y fecha de snapshot. La disponibilidad distingue sí, no explícito y desconocido. El Job contiene 15 tareas y está programado los lunes a las 06:00 de Argentina. La ejecución manual integral fue exitosa; la primera ejecución programada aún no fue validada.
+![Modelo dimensional Gold](IMAGES/dimensional_model.png)
+
+Modelo estrella con dimensiones de estación (SCD Type 2), fecha, jurisdicción y combustible. La tabla de hechos representa un objeto OSM por combustible y fecha de snapshot. La disponibilidad distingue sí, no explícito y desconocido. 
+
+### SCD Type 2: ejemplo observado
+
+El objeto `node:272165691` conserva una versión ESSO desde el snapshot de 2020 hasta el de 2024 y una versión PUMA desde 2024. Las fechas representan observaciones, no fechas comerciales efectivas.
+
+## Orquestación
+
+![Flujo de Lakeflow Jobs](IMAGES/pipeline_workflow.png)
+
+El Job contiene 15 tareas y está programado los lunes a las 06:00 de Argentina. La ejecución manual integral fue exitosa; la primera ejecución programada aún no fue validada.
+
+## Evidencia de ejecución
+
+| Prueba | Resultado |
+|---|---|
+| Ejecución integral manual (01/12/2026 UTC) | SUCCESS · 12 min 18 s |
+| Bronze / Silver / Gold / Views | 4 / 12 / 16 / 8 controles aprobados |
+| Reprocesamiento Gold | 227.730 filas en cinco tablas, sin diferencias mediante `exceptAll` bidireccional |
+| Manejo de fallos | Simulación manual registrada como TEST_FAILED; fallo integral orquestado aún no probado |
 
 ## Dashboard
 
 Cuatro páginas: Executive Overview, Brand Intelligence, Geospatial Intelligence y Fuel Intelligence. Permiten analizar evolución, presencia territorial, transiciones observadas y cobertura de información. Los filtros geográficos afectan el mapa; los filtros de combustible afectan el detalle territorial, no los KPI nacionales.
+
+### Páginas analíticas
+
+| Página | Objetivo |
+|---|---|
+| Executive Overview | Indicadores nacionales y evolución histórica |
+| Brand Intelligence | Presencia competitiva y cambios observados de marca |
+| Geospatial Intelligence | Mapa, distribución provincial y presencia independiente |
+| Fuel Intelligence | Oferta registrada y cobertura de información |
+
+[Definición exportada del dashboard](DASHBOARD/fuel_intelligence.lvdash.json) · 18 datasets SQL.
 
 ## Documentación
 
@@ -61,6 +88,10 @@ Cuatro páginas: Executive Overview, Brand Intelligence, Geospatial Intelligence
 - [Calidad y pruebas](DOCS/data_quality.md)
 - [Resultados de negocio](DOCS/business_insights.md)
 - [Implementación](DOCS/deployment.md)
+
+## Reproducción
+
+Consultar la [guía de implementación](DOCS/deployment.md) para configurar el volumen externo, ejecutar los DDL, completar el backfill y desplegar el Job y el dashboard. Las rutas del Job deben adaptarse al workspace de destino. No se ha validado un despliegue completo en un segundo workspace.
 
 ## Fuente y limitaciones
 
