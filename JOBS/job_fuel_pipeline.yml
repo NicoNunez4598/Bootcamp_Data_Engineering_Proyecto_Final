@@ -1,0 +1,166 @@
+# Replace <workspace-user> with your Databricks workspace user before deployment.
+resources:
+  jobs:
+    job_fuel_pipeline:
+      name: job_fuel_pipeline
+      schedule:
+        quartz_cron_expression: 0 0 6 ? * Mon
+        timezone_id: America/Buenos_Aires
+        pause_status: UNPAUSED
+      tasks:
+      - task_key: 01_pipeline_start
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/04_ORCHESTRATION/01_pipeline_start
+          base_parameters:
+            run_id: '{{job.run_id}}'
+            execution_type: '{{job.trigger.type}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 02_ingestion_osm
+        depends_on:
+        - task_key: 01_pipeline_start
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/01_ingestion_osm
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 03_etl_bronze
+        depends_on:
+        - task_key: 02_ingestion_osm
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/03_etl_bronze
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 04_quality_bronze
+        depends_on:
+        - task_key: 03_etl_bronze
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/03_QUALITY/02_quality_bronze
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 05_etl_silver
+        depends_on:
+        - task_key: 04_quality_bronze
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/04_etl_silver
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 06_geographic_enrichment
+        depends_on:
+        - task_key: 05_etl_silver
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/05_geographic_enrichment
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 07_quality_silver
+        depends_on:
+        - task_key: 06_geographic_enrichment
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/03_QUALITY/03_quality_silver
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 08_gold_dimensions
+        depends_on:
+        - task_key: 07_quality_silver
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/06_etl_gold_dimensions
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 09_gold_scd2
+        depends_on:
+        - task_key: 07_quality_silver
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/07_etl_gold_scd2
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 10_gold_fact
+        depends_on:
+        - task_key: 08_gold_dimensions
+        - task_key: 09_gold_scd2
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/01_ETL/08_etl_gold_fact
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 11_quality_gold
+        depends_on:
+        - task_key: 10_gold_fact
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/03_QUALITY/04_quality_gold
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 12_quality_views
+        depends_on:
+        - task_key: 11_quality_gold
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/03_QUALITY/05_quality_views
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 13_global_quality_summary
+        depends_on:
+        - task_key: 12_quality_views
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/03_QUALITY/06_quality_summary
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 14_pipeline_finalize
+        depends_on:
+        - task_key: 13_global_quality_summary
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/04_ORCHESTRATION/02_pipeline_finalize
+          base_parameters:
+            run_id: '{{job.run_id}}'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      - task_key: 15_pipeline_failure
+        depends_on:
+        - task_key: 01_pipeline_start
+        - task_key: 02_ingestion_osm
+        - task_key: 03_etl_bronze
+        - task_key: 04_quality_bronze
+        - task_key: 05_etl_silver
+        - task_key: 06_geographic_enrichment
+        - task_key: 07_quality_silver
+        - task_key: 08_gold_dimensions
+        - task_key: 09_gold_scd2
+        - task_key: 10_gold_fact
+        - task_key: 11_quality_gold
+        - task_key: 12_quality_views
+        - task_key: 13_global_quality_summary
+        - task_key: 14_pipeline_finalize
+        run_if: AT_LEAST_ONE_FAILED
+        notebook_task:
+          notebook_path: /Workspace/Users/<workspace-user>/Bootcamp_Data_Engineering_Proyecto_Final/04_ORCHESTRATION/03_pipeline_failure
+          base_parameters:
+            run_id: '{{job.run_id}}'
+            failed_stage: UPSTREAM_TASK_FAILURE
+            error_message: One or more upstream pipeline tasks failed
+            test_mode: 'false'
+          source: WORKSPACE
+        min_retry_interval_millis: 900000
+        disable_auto_optimization: true
+      queue:
+        enabled: true
+      performance_target: STANDARD

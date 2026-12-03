@@ -1,0 +1,2405 @@
+{
+  "datasets": [
+    {
+      "name": "cda2e2f3",
+      "displayName": "executive_kpis",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_market_overview\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.views.vw_market_overview\r\n",
+        ");"
+      ]
+    },
+    {
+      "name": "ad8bf7c5",
+      "displayName": "historical_evolution",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_market_overview\r\n",
+        "ORDER BY snapshot_date ASC;"
+      ]
+    },
+    {
+      "name": "2604b579",
+      "displayName": "national_brand_presence",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_brand_presence\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.views.vw_brand_presence\r\n",
+        ")\r\n",
+        "ORDER BY total_stations DESC;"
+      ]
+    },
+    {
+      "name": "318485eb",
+      "displayName": "national_province_distribution",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_province_distribution\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.views.vw_province_distribution\r\n",
+        ")\r\n",
+        "ORDER BY total_stations DESC;"
+      ]
+    },
+    {
+      "name": "9852be52",
+      "displayName": "brand_transitions",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_brand_transitions;"
+      ]
+    },
+    {
+      "name": "cc667c6e",
+      "displayName": "station_geospatial",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_station_geospatial;"
+      ]
+    },
+    {
+      "name": "27c4fd6c",
+      "displayName": "geographic_opportunities",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_geographic_opportunities;"
+      ]
+    },
+    {
+      "name": "65199a41",
+      "displayName": "fuel_availability",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        ");"
+      ]
+    },
+    {
+      "name": "7fd134b8",
+      "displayName": "national_brand_top10",
+      "queryLines": [
+        "WITH ranked_brands AS (\r\n",
+        "    SELECT *,\r\n",
+        "        ROW_NUMBER() OVER (\r\n",
+        "            ORDER BY total_stations DESC,\r\n",
+        "                     brand_normalized ASC\r\n",
+        "        ) AS ranking\r\n",
+        "    FROM argentina_fuel.views.vw_brand_presence\r\n",
+        "    WHERE snapshot_date = (\r\n",
+        "        SELECT MAX(snapshot_date)\r\n",
+        "        FROM argentina_fuel.views.vw_brand_presence\r\n",
+        "    )\r\n",
+        ")\r\n",
+        "SELECT *,\r\n",
+        "    CONCAT(\r\n",
+        "        LPAD(CAST(ranking AS STRING), 2, '0'),\r\n",
+        "        ' - ',\r\n",
+        "        brand_normalized\r\n",
+        "    ) AS brand_label\r\n",
+        "FROM ranked_brands\r\n",
+        "WHERE ranking <= 10\r\n",
+        "ORDER BY ranking;"
+      ]
+    },
+    {
+      "name": "050e089e",
+      "displayName": "national_province_top10",
+      "queryLines": [
+        "WITH ranked_provinces AS (\r\n",
+        "    SELECT *,\r\n",
+        "        ROW_NUMBER() OVER (\r\n",
+        "            ORDER BY total_stations DESC,\r\n",
+        "                     province_name ASC\r\n",
+        "        ) AS ranking\r\n",
+        "    FROM argentina_fuel.views.vw_province_distribution\r\n",
+        "    WHERE snapshot_date = (\r\n",
+        "        SELECT MAX(snapshot_date)\r\n",
+        "        FROM argentina_fuel.views.vw_province_distribution\r\n",
+        "    )\r\n",
+        ")\r\n",
+        "SELECT *,\r\n",
+        "    CONCAT(\r\n",
+        "        LPAD(CAST(ranking AS STRING), 2, '0'),\r\n",
+        "        ' - ',\r\n",
+        "        province_name\r\n",
+        "    ) AS province_label\r\n",
+        "FROM ranked_provinces\r\n",
+        "WHERE ranking <= 10\r\n",
+        "ORDER BY ranking;"
+      ]
+    },
+    {
+      "name": "15ab2fe6",
+      "displayName": "brand_historical_evolution",
+      "queryLines": [
+        "SELECT\r\n",
+        "    snapshot_date,\r\n",
+        "    brand_normalized,\r\n",
+        "    total_stations,\r\n",
+        "    brand_presence_pct\r\n",
+        "FROM argentina_fuel.views.vw_brand_presence\r\n",
+        "WHERE brand_normalized IN (\r\n",
+        "    'YPF',\r\n",
+        "    'SHELL',\r\n",
+        "    'AXION',\r\n",
+        "    'PUMA',\r\n",
+        "    'BANDERA BLANCA'\r\n",
+        ")\r\n",
+        "ORDER BY snapshot_date, brand_normalized;"
+      ]
+    },
+    {
+      "name": "e941356a",
+      "displayName": "brand_transition_ranking",
+      "queryLines": [
+        "WITH transitions AS (\r\n",
+        "    SELECT\r\n",
+        "        previous_brand,\r\n",
+        "        new_brand,\r\n",
+        "        COUNT(*) AS total_transitions\r\n",
+        "    FROM argentina_fuel.views.vw_brand_transitions\r\n",
+        "    GROUP BY\r\n",
+        "        previous_brand,\r\n",
+        "        new_brand\r\n",
+        "),\r\n",
+        "ranked AS (\r\n",
+        "    SELECT *,\r\n",
+        "        ROW_NUMBER() OVER (\r\n",
+        "            ORDER BY total_transitions DESC,\r\n",
+        "                     previous_brand,\r\n",
+        "                     new_brand\r\n",
+        "        ) AS ranking\r\n",
+        "    FROM transitions\r\n",
+        ")\r\n",
+        "SELECT *,\r\n",
+        "    CONCAT(\r\n",
+        "        LPAD(CAST(ranking AS STRING), 2, '0'),\r\n",
+        "        ' - ',\r\n",
+        "        previous_brand,\r\n",
+        "        ' → ',\r\n",
+        "        new_brand\r\n",
+        "    ) AS transition_label\r\n",
+        "FROM ranked\r\n",
+        "WHERE ranking <= 10\r\n",
+        "ORDER BY ranking;"
+      ]
+    },
+    {
+      "name": "7118aaab",
+      "displayName": "brand_transition_kpis",
+      "queryLines": [
+        "SELECT\r\n",
+        "    COUNT(*) AS total_transitions,\r\n",
+        "    COUNT(DISTINCT osm_key) AS stations_with_changes,\r\n",
+        "    COUNT(DISTINCT previous_brand) AS origin_brands,\r\n",
+        "    COUNT(DISTINCT new_brand) AS destination_brands\r\n",
+        "FROM argentina_fuel.views.vw_brand_transitions;"
+      ]
+    },
+    {
+      "name": "b6003b1c",
+      "displayName": "province_full_ranking",
+      "queryLines": [
+        "WITH ranked_provinces AS (\r\n",
+        "    SELECT *,\r\n",
+        "        ROW_NUMBER() OVER (\r\n",
+        "            ORDER BY total_stations DESC,\r\n",
+        "                     province_name ASC\r\n",
+        "        ) AS ranking\r\n",
+        "    FROM argentina_fuel.views.vw_province_distribution\r\n",
+        "    WHERE snapshot_date = (\r\n",
+        "        SELECT MAX(snapshot_date)\r\n",
+        "        FROM argentina_fuel.views.vw_province_distribution\r\n",
+        "    )\r\n",
+        ")\r\n",
+        "SELECT *,\r\n",
+        "    CONCAT(\r\n",
+        "        LPAD(CAST(ranking AS STRING), 2, '0'),\r\n",
+        "        ' - ',\r\n",
+        "        province_name\r\n",
+        "    ) AS province_label\r\n",
+        "FROM ranked_provinces\r\n",
+        "ORDER BY ranking;"
+      ]
+    },
+    {
+      "name": "fc6299e2",
+      "displayName": "independent_opportunities_top10",
+      "queryLines": [
+        "WITH ranked_opportunities AS (\r\n",
+        "    SELECT *,\r\n",
+        "        ROW_NUMBER() OVER (\r\n",
+        "            ORDER BY independent_presence_pct DESC,\r\n",
+        "                     independent_stations DESC,\r\n",
+        "                     province_name ASC\r\n",
+        "        ) AS ranking\r\n",
+        "    FROM argentina_fuel.views.vw_geographic_opportunities\r\n",
+        ")\r\n",
+        "SELECT *,\r\n",
+        "    CONCAT(\r\n",
+        "        LPAD(CAST(ranking AS STRING), 2, '0'),\r\n",
+        "        ' - ',\r\n",
+        "        province_name\r\n",
+        "    ) AS province_label\r\n",
+        "FROM ranked_opportunities\r\n",
+        "WHERE ranking <= 10\r\n",
+        "ORDER BY ranking;"
+      ]
+    },
+    {
+      "name": "397b79ef",
+      "displayName": "fuel_national_summary",
+      "queryLines": [
+        "SELECT\r\n",
+        "    fuel_code,\r\n",
+        "    fuel_name,\r\n",
+        "    fuel_category,\r\n",
+        "    SUM(total_stations) AS total_stations,\r\n",
+        "    SUM(available_stations) AS available_stations,\r\n",
+        "    SUM(unavailable_stations) AS unavailable_stations,\r\n",
+        "    SUM(unknown_stations) AS unknown_stations,\r\n",
+        "    SUM(informed_stations) AS informed_stations,\r\n",
+        "\r\n",
+        "    ROUND(\r\n",
+        "        100.0 * SUM(informed_stations)\r\n",
+        "        / NULLIF(SUM(total_stations), 0), 2\r\n",
+        "    ) AS information_coverage_pct,\r\n",
+        "\r\n",
+        "    ROUND(\r\n",
+        "        100.0 * SUM(available_stations)\r\n",
+        "        / NULLIF(SUM(total_stations), 0), 2\r\n",
+        "    ) AS registered_availability_pct\r\n",
+        "\r\n",
+        "FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        "\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        ")\r\n",
+        "\r\n",
+        "GROUP BY\r\n",
+        "    fuel_code,\r\n",
+        "    fuel_name,\r\n",
+        "    fuel_category\r\n",
+        "\r\n",
+        "ORDER BY available_stations DESC;"
+      ]
+    },
+    {
+      "name": "42dca987",
+      "displayName": "fuel_availability_status",
+      "queryLines": [
+        "WITH fuel_summary AS (\r\n",
+        "    SELECT\r\n",
+        "        fuel_name,\r\n",
+        "        SUM(available_stations) AS available,\r\n",
+        "        SUM(unavailable_stations) AS unavailable,\r\n",
+        "        SUM(unknown_stations) AS unknown\r\n",
+        "    FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        "    WHERE snapshot_date = (\r\n",
+        "        SELECT MAX(snapshot_date)\r\n",
+        "        FROM argentina_fuel.views.vw_fuel_availability\r\n",
+        "    )\r\n",
+        "    GROUP BY fuel_name\r\n",
+        ")\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    fuel_name,\r\n",
+        "    'Disponible' AS availability_status,\r\n",
+        "    available AS total_stations\r\n",
+        "FROM fuel_summary\r\n",
+        "\r\n",
+        "UNION ALL\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    fuel_name,\r\n",
+        "    'No disponible' AS availability_status,\r\n",
+        "    unavailable AS total_stations\r\n",
+        "FROM fuel_summary\r\n",
+        "\r\n",
+        "UNION ALL\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "    fuel_name,\r\n",
+        "    'Sin información' AS availability_status,\r\n",
+        "    unknown AS total_stations\r\n",
+        "FROM fuel_summary;"
+      ]
+    },
+    {
+      "name": "f9733663",
+      "displayName": "fuel_executive_kpis",
+      "queryLines": [
+        "SELECT\r\n",
+        "    COUNT(DISTINCT fuel_sk) AS total_fuels,\r\n",
+        "    COUNT(DISTINCT osm_key) AS total_stations,\r\n",
+        "    COUNT(*) AS total_observations,\r\n",
+        "\r\n",
+        "    SUM(\r\n",
+        "        CASE WHEN fuel_available = 1\r\n",
+        "        THEN 1 ELSE 0 END\r\n",
+        "    ) AS available_observations,\r\n",
+        "\r\n",
+        "    SUM(\r\n",
+        "        CASE WHEN fuel_available IS NULL\r\n",
+        "        THEN 1 ELSE 0 END\r\n",
+        "    ) AS unknown_observations,\r\n",
+        "\r\n",
+        "    ROUND(\r\n",
+        "        100.0 * SUM(\r\n",
+        "            CASE WHEN fuel_available IS NOT NULL\r\n",
+        "            THEN 1 ELSE 0 END\r\n",
+        "        ) / NULLIF(COUNT(*), 0), 2\r\n",
+        "    ) AS information_coverage_pct\r\n",
+        "\r\n",
+        "FROM argentina_fuel.gold.fact_station_fuel_snapshot\r\n",
+        "\r\n",
+        "WHERE snapshot_date = (\r\n",
+        "    SELECT MAX(snapshot_date)\r\n",
+        "    FROM argentina_fuel.gold.fact_station_fuel_snapshot\r\n",
+        ");"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "b0f22796",
+      "displayName": "01 - Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "92592699",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Argentina Fuel & Geospatial Intelligence\n",
+                    "\n",
+                    "### Resumen ejecutivo del mercado argentino de combustibles\n",
+                    "\n",
+                    "Análisis de presencia de marcas, distribución territorial<br>y evolución histórica de estaciones de servicio.\n",
+                    "\n",
+                    "Fuente: © OpenStreetMap contributors | Overpass API | ODbL"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "estaciones-mapeadas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Estaciones mapeadas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_stations)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "juridicciones",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(total_provinces)",
+                      "expression": "SUM(`total_provinces`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Juridicciones",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_provinces)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "marcas-registradas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(total_brands)",
+                      "expression": "SUM(`total_brands`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Marcas registradas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_brands)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "estaciones-independientes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(independent_stations)",
+                      "expression": "SUM(`independent_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Estaciones independientes",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(independent_stations)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "presencia-independiente",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(independent_presence_pct)",
+                      "expression": "SUM(`independent_presence_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Presencia independiente (%)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(independent_presence_pct)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "evolucion-historica-estaciones",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ad8bf7c5",
+                  "fields": [
+                    {
+                      "name": "snapshot_date",
+                      "expression": "`snapshot_date`"
+                    },
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Evolución histórica de estaciones",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "marker": {
+                  "shape": "circle"
+                }
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "snapshot_date",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Dia",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_stations)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Estaciones",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "presencia-nacional-por-marca",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7fd134b8",
+                  "fields": [
+                    {
+                      "name": "total_stations",
+                      "expression": "`total_stations`"
+                    },
+                    {
+                      "name": "brand_label",
+                      "expression": "`brand_label`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Presencia nacional por marca",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "total_stations",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Estaciones",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "brand_label",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Marca",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-distribucion-territorial",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "050e089e",
+                  "fields": [
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    },
+                    {
+                      "name": "province_label",
+                      "expression": "`province_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 — Distribución territorial",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_stations)",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Estaciones",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "province_label",
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "Provincia",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "fcc9022c",
+      "displayName": "02 - Brand Intelligence",
+      "layout": [
+        {
+          "widget": {
+            "name": "833c536d",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Brand Intelligence\n",
+                    "\n",
+                    "### Análisis competitivo y evolución de marcas\n",
+                    "\n",
+                    "Distribución de marcas, presencia territorial y cambios<br>históricos de bandera en estaciones de servicio argentinas."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "marcas-registradas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(total_brands)",
+                      "expression": "SUM(`total_brands`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Marcas Registradas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_brands)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "estaciones-independientes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cda2e2f3",
+                  "fields": [
+                    {
+                      "name": "sum(independent_stations)",
+                      "expression": "SUM(`independent_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Estaciones independientes",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(independent_stations)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cambios-bandera-observados",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7118aaab",
+                  "fields": [
+                    {
+                      "name": "sum(total_transitions)",
+                      "expression": "SUM(`total_transitions`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cambios de bandera observados",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_transitions)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "57332e0a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7118aaab",
+                  "fields": [
+                    {
+                      "name": "sum(stations_with_changes)",
+                      "expression": "SUM(`stations_with_changes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Estaciones con cambios de marca",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(stations_with_changes)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "evolucion-historica-principales-marcas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "15ab2fe6",
+                  "fields": [
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "snapshot_date",
+                      "expression": "`snapshot_date`"
+                    },
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Evolución histórica de las principales marcas**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "snapshot_date",
+                  "axis": {
+                    "hideTitle": false,
+                    "title": "Dias"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_stations)",
+                  "axis": {
+                    "hideTitle": false,
+                    "title": "Estaciones"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "brand_normalized",
+                  "legend": {
+                    "hideTitle": true,
+                    "hide": false
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cambios-historicos-de-bandera-1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e941356a",
+                  "fields": [
+                    {
+                      "name": "sum(total_transitions)",
+                      "expression": "SUM(`total_transitions`)"
+                    },
+                    {
+                      "name": "transition_label",
+                      "expression": "`transition_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Cambios históricos de bandera**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_transitions)",
+                  "axis": {
+                    "title": "Estaciones"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "transition_label",
+                  "axis": {
+                    "title": "Pasajes de Marcas"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "detalle-presencia-competitiva",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2604b579",
+                  "fields": [
+                    {
+                      "name": "brand_rank",
+                      "expression": "`brand_rank`"
+                    },
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "total_stations",
+                      "expression": "`total_stations`"
+                    },
+                    {
+                      "name": "provinces_with_presence",
+                      "expression": "`provinces_with_presence`"
+                    },
+                    {
+                      "name": "brand_presence_pct",
+                      "expression": "`brand_presence_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Detalle de presencia competitiva**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "brand_rank",
+                    "displayName": "Ranking"
+                  },
+                  {
+                    "fieldName": "brand_normalized",
+                    "displayName": "Marca"
+                  },
+                  {
+                    "fieldName": "total_stations",
+                    "displayName": "Estaciones"
+                  },
+                  {
+                    "fieldName": "provinces_with_presence",
+                    "displayName": "Presencia en Provincias"
+                  },
+                  {
+                    "fieldName": "brand_presence_pct",
+                    "displayName": "Presencia %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "5d25c7f9",
+      "displayName": "03 - Geospatial Intelligence",
+      "layout": [
+        {
+          "widget": {
+            "name": "4db5efe0",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Geospatial Intelligence\n",
+                    "\n",
+                    "### Distribución territorial y oportunidades comerciales\n",
+                    "\n",
+                    "Análisis geográfico de estaciones de servicio, concentración<br>provincial y presencia de operadores independientes."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "b9afa2c8",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cc667c6e",
+                  "fields": [
+                    {
+                      "name": "latitude",
+                      "expression": "`latitude`"
+                    },
+                    {
+                      "name": "longitude",
+                      "expression": "`longitude`"
+                    },
+                    {
+                      "name": "station_name",
+                      "expression": "`station_name`"
+                    },
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "operator_normalized",
+                      "expression": "`operator_normalized`"
+                    },
+                    {
+                      "name": "province_name",
+                      "expression": "`province_name`"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "snapshot_date",
+                      "expression": "`snapshot_date`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "symbol-map",
+              "encodings": {
+                "coordinates": {
+                  "latitude": {
+                    "fieldName": "latitude"
+                  },
+                  "longitude": {
+                    "fieldName": "longitude"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "station_name",
+                    "displayName": "Nombre de Estacion"
+                  },
+                  {
+                    "fieldName": "brand_normalized",
+                    "displayName": "Marca"
+                  },
+                  {
+                    "fieldName": "operator_normalized",
+                    "displayName": "Operador de la marca"
+                  },
+                  {
+                    "fieldName": "province_name",
+                    "displayName": "Provincia"
+                  },
+                  {
+                    "fieldName": "city",
+                    "displayName": "Ciudad"
+                  },
+                  {
+                    "fieldName": "snapshot_date",
+                    "displayName": "Dia"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "distribucion-nacional-por-jurisdiccion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b6003b1c",
+                  "fields": [
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    },
+                    {
+                      "name": "province_label",
+                      "expression": "`province_label`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Distribución nacional por jurisdicción",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_stations)",
+                  "axis": {
+                    "title": "Estaciones"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "province_label",
+                  "axis": {
+                    "title": "Provincias"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "presencia-estaciones-independientes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fc6299e2",
+                  "fields": [
+                    {
+                      "name": "independent_presence_pct",
+                      "expression": "`independent_presence_pct`"
+                    },
+                    {
+                      "name": "province_label",
+                      "expression": "`province_label`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Presencia de estaciones independientes",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "independent_presence_pct",
+                  "axis": {
+                    "title": "Presencia %"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "province_label",
+                  "axis": {
+                    "title": "Provincias"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 13,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "daf5dca6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "27c4fd6c",
+                  "fields": [
+                    {
+                      "name": "province_name",
+                      "expression": "`province_name`"
+                    },
+                    {
+                      "name": "total_stations",
+                      "expression": "`total_stations`"
+                    },
+                    {
+                      "name": "independent_stations",
+                      "expression": "`independent_stations`"
+                    },
+                    {
+                      "name": "ypf_stations",
+                      "expression": "`ypf_stations`"
+                    },
+                    {
+                      "name": "shell_stations",
+                      "expression": "`shell_stations`"
+                    },
+                    {
+                      "name": "axion_stations",
+                      "expression": "`axion_stations`"
+                    },
+                    {
+                      "name": "puma_stations",
+                      "expression": "`puma_stations`"
+                    },
+                    {
+                      "name": "independent_presence_pct",
+                      "expression": "`independent_presence_pct`"
+                    },
+                    {
+                      "name": "independent_volume_rank",
+                      "expression": "`independent_volume_rank`"
+                    },
+                    {
+                      "name": "independent_presence_rank",
+                      "expression": "`independent_presence_rank`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "ASC",
+                      "expression": "`independent_presence_rank`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "province_name",
+                    "displayName": "Jurisdicción"
+                  },
+                  {
+                    "fieldName": "total_stations",
+                    "displayName": "Total estaciones"
+                  },
+                  {
+                    "fieldName": "independent_stations",
+                    "displayName": "Independientes"
+                  },
+                  {
+                    "fieldName": "ypf_stations",
+                    "displayName": "YPF"
+                  },
+                  {
+                    "fieldName": "shell_stations",
+                    "displayName": "SHELL"
+                  },
+                  {
+                    "fieldName": "axion_stations",
+                    "displayName": "AXION"
+                  },
+                  {
+                    "fieldName": "puma_stations",
+                    "displayName": "PUMA"
+                  },
+                  {
+                    "fieldName": "independent_presence_pct",
+                    "displayName": "Presencia independiente (%)"
+                  },
+                  {
+                    "fieldName": "independent_volume_rank",
+                    "displayName": "Ranking por Volumen"
+                  },
+                  {
+                    "fieldName": "independent_presence_rank",
+                    "displayName": "Ranking por presencia"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column",
+                    "field": {
+                      "index": 9
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "jurisdiccion1",
+            "queries": [
+              {
+                "name": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede06c9d1fdf9a462f249f166277_province_name",
+                "query": {
+                  "datasetName": "cc667c6e",
+                  "fields": [
+                    {
+                      "name": "province_name",
+                      "expression": "`province_name`"
+                    },
+                    {
+                      "name": "province_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Jurisdicción",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "province_name",
+                    "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede06c9d1fdf9a462f249f166277_province_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "fcb775b9",
+            "queries": [
+              {
+                "name": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede06c9d1fdf9a462f249f166277_brand_normalized",
+                "query": {
+                  "datasetName": "cc667c6e",
+                  "fields": [
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "brand_normalized_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Marca",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "brand_normalized",
+                    "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede06c9d1fdf9a462f249f166277_brand_normalized"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "0181c0f7",
+      "displayName": "04 - Fuel Intelligence",
+      "layout": [
+        {
+          "widget": {
+            "name": "72675605",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Fuel Intelligence\n",
+                    "\n",
+                    "### Oferta de combustibles y cobertura de información\n",
+                    "\n",
+                    "Análisis de disponibilidad registrada de combustibles,<br>distribución territorial y oferta por marca comercial."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "combustibles-analizados",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f9733663",
+                  "fields": [
+                    {
+                      "name": "sum(total_fuels)",
+                      "expression": "SUM(`total_fuels`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Combustibles analizados",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_fuels)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "dbafb7cc",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f9733663",
+                  "fields": [
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Estaciones evaluadas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_stations)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "a3a9bbc0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f9733663",
+                  "fields": [
+                    {
+                      "name": "sum(total_observations)",
+                      "expression": "SUM(`total_observations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Observaciones analizadas",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_observations)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "3d657124",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f9733663",
+                  "fields": [
+                    {
+                      "name": "sum(information_coverage_pct)",
+                      "expression": "SUM(`information_coverage_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cobertura de información (%)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(information_coverage_pct)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "disponibilidad-registrada-por-combustible",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "42dca987",
+                  "fields": [
+                    {
+                      "name": "availability_status",
+                      "expression": "`availability_status`"
+                    },
+                    {
+                      "name": "sum(total_stations)",
+                      "expression": "SUM(`total_stations`)"
+                    },
+                    {
+                      "name": "fuel_name",
+                      "expression": "`fuel_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "\tDisponibilidad registrada por combustible",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(total_stations)",
+                  "displayName": "Estaciones",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "fuel_name",
+                  "displayName": "Combustibles",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "color": {
+                  "fieldName": "availability_status",
+                  "legend": {
+                    "position": "bottom"
+                  },
+                  "displayName": "Estado de Disponiblidad",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Disponible",
+                        "color": "#0D9488"
+                      },
+                      {
+                        "value": "No disponible",
+                        "color": "#DC2626"
+                      },
+                      {
+                        "value": "Sin información",
+                        "color": "#94A3B8"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "cobertura-informacion-combustible",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "397b79ef",
+                  "fields": [
+                    {
+                      "name": "information_coverage_pct",
+                      "expression": "`information_coverage_pct`"
+                    },
+                    {
+                      "name": "fuel_name",
+                      "expression": "`fuel_name`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cobertura de información por combustible",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2563EB"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "information_coverage_pct",
+                  "axis": {
+                    "title": "Cobertura %"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "fuel_name",
+                  "axis": {
+                    "title": "Combustibles"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "detalle-territorial-de-oferta",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "65199a41",
+                  "fields": [
+                    {
+                      "name": "province_name",
+                      "expression": "`province_name`"
+                    },
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "fuel_name",
+                      "expression": "`fuel_name`"
+                    },
+                    {
+                      "name": "total_stations",
+                      "expression": "`total_stations`"
+                    },
+                    {
+                      "name": "available_stations",
+                      "expression": "`available_stations`"
+                    },
+                    {
+                      "name": "unavailable_stations",
+                      "expression": "`unavailable_stations`"
+                    },
+                    {
+                      "name": "unknown_stations",
+                      "expression": "`unknown_stations`"
+                    },
+                    {
+                      "name": "information_coverage_pct",
+                      "expression": "`information_coverage_pct`"
+                    },
+                    {
+                      "name": "registered_availability_pct",
+                      "expression": "`registered_availability_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Detalle territorial de oferta**",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "province_name",
+                    "displayName": "Jurisdicción"
+                  },
+                  {
+                    "fieldName": "brand_normalized",
+                    "displayName": "Marca"
+                  },
+                  {
+                    "fieldName": "fuel_name",
+                    "displayName": "Combustible"
+                  },
+                  {
+                    "fieldName": "total_stations",
+                    "displayName": "Estaciones"
+                  },
+                  {
+                    "fieldName": "available_stations",
+                    "displayName": "Disponibles"
+                  },
+                  {
+                    "fieldName": "unavailable_stations",
+                    "displayName": "No Disponibles"
+                  },
+                  {
+                    "fieldName": "unknown_stations",
+                    "displayName": "Sin Informacion"
+                  },
+                  {
+                    "fieldName": "information_coverage_pct",
+                    "displayName": "Cobertura %"
+                  },
+                  {
+                    "fieldName": "registered_availability_pct",
+                    "displayName": "Disponiblidad Registrada %"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "jurisdiccion",
+            "queries": [
+              {
+                "name": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_province_name",
+                "query": {
+                  "datasetName": "65199a41",
+                  "fields": [
+                    {
+                      "name": "province_name",
+                      "expression": "`province_name`"
+                    },
+                    {
+                      "name": "province_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Jurisdicción",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "province_name",
+                    "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_province_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "9e584160",
+            "queries": [
+              {
+                "name": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_brand_normalized",
+                "query": {
+                  "datasetName": "65199a41",
+                  "fields": [
+                    {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
+                      "name": "brand_normalized_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Marca",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "brand_normalized",
+                    "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_brand_normalized"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 19,
+            "width": 4,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "3748e890",
+            "queries": [
+              {
+                "name": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_fuel_name",
+                "query": {
+                  "datasetName": "65199a41",
+                  "fields": [
+                    {
+                      "name": "fuel_name",
+                      "expression": "`fuel_name`"
+                    },
+                    {
+                      "name": "fuel_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Combustible",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "fuel_name",
+                    "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_fuel_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 19,
+            "width": 4,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
