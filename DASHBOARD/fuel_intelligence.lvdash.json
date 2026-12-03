@@ -395,6 +395,11 @@
                   "fields": []
                 }
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -435,11 +440,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_stations)"
+                  "fieldName": "sum(total_stations)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -480,11 +493,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_provinces)"
+                  "fieldName": "sum(total_provinces)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -525,11 +546,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_brands)"
+                  "fieldName": "sum(total_brands)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -570,11 +599,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(independent_stations)"
+                  "fieldName": "sum(independent_stations)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -615,11 +652,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(independent_presence_pct)"
+                  "fieldName": "sum(independent_presence_pct)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -664,7 +709,10 @@
               "mark": {
                 "marker": {
                   "shape": "circle"
-                }
+                },
+                "colors": [
+                  "#0EA5E9"
+                ]
               },
               "widgetType": "line",
               "encodings": {
@@ -694,6 +742,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -735,6 +788,11 @@
                 }
               },
               "version": 3,
+              "mark": {
+                "colors": [
+                  "#14B8A6"
+                ]
+              },
               "widgetType": "bar",
               "encodings": {
                 "x": {
@@ -760,6 +818,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -801,6 +864,11 @@
                 }
               },
               "version": 3,
+              "mark": {
+                "colors": [
+                  "#14B8A6"
+                ]
+              },
               "widgetType": "bar",
               "encodings": {
                 "x": {
@@ -826,6 +894,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -861,6 +934,11 @@
                   ],
                   "fields": []
                 }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -901,11 +979,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_brands)"
+                  "fieldName": "sum(total_brands)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -946,11 +1032,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(independent_stations)"
+                  "fieldName": "sum(independent_stations)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -991,11 +1085,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_transitions)"
+                  "fieldName": "sum(total_transitions)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1036,11 +1138,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(stations_with_changes)"
+                  "fieldName": "sum(stations_with_changes)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1115,12 +1225,39 @@
                     "hide": false
                   },
                   "scale": {
-                    "type": "categorical"
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "YPF",
+                        "color": "#38BDF8"
+                      },
+                      {
+                        "value": "BANDERA BLANCA",
+                        "color": "#94A3B8"
+                      },
+                      {
+                        "value": "AXION",
+                        "color": "#C084FC"
+                      },
+                      {
+                        "value": "SHELL",
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": "PUMA",
+                        "color": "#34D399"
+                      }
+                    ]
                   }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1141,12 +1278,12 @@
                   "datasetName": "e941356a",
                   "fields": [
                     {
-                      "name": "sum(total_transitions)",
-                      "expression": "SUM(`total_transitions`)"
-                    },
-                    {
                       "name": "transition_label",
                       "expression": "`transition_label`"
+                    },
+                    {
+                      "name": "sum(total_transitions)",
+                      "expression": "SUM(`total_transitions`)"
                     }
                   ],
                   "disaggregated": false
@@ -1181,10 +1318,59 @@
                   "scale": {
                     "type": "categorical"
                   }
+                },
+                "color": {
+                  "fieldName": "transition_label",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "06 - OIL → YPF",
+                        "color": "#38BDF8"
+                      },
+                      {
+                        "value": "05 - BANDERA BLANCA → YPF",
+                        "color": "#38BDF8"
+                      },
+                      {
+                        "value": "07 - BANDERA BLANCA → DAPSA",
+                        "color": "#FB923C"
+                      },
+                      {
+                        "value": "03 - OIL → DAPSA",
+                        "color": "#FB923C"
+                      },
+                      {
+                        "value": "04 - BANDERA BLANCA → PUMA",
+                        "color": "#34D399"
+                      },
+                      {
+                        "value": "09 - OIL → PUMA",
+                        "color": "#34D399"
+                      },
+                      {
+                        "value": "08 - BANDERA BLANCA → SHELL",
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": "10 - OIL → SHELL",
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": "01 - ESSO → AXION",
+                        "color": "#C084FC"
+                      }
+                    ]
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1266,6 +1452,11 @@
               "data": {
                 "queryName": "main_query"
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -1301,6 +1492,11 @@
                   "fields": []
                 }
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -1320,6 +1516,10 @@
                   "datasetName": "cc667c6e",
                   "fields": [
                     {
+                      "name": "brand_normalized",
+                      "expression": "`brand_normalized`"
+                    },
+                    {
                       "name": "latitude",
                       "expression": "`latitude`"
                     },
@@ -1330,10 +1530,6 @@
                     {
                       "name": "station_name",
                       "expression": "`station_name`"
-                    },
-                    {
-                      "name": "brand_normalized",
-                      "expression": "`brand_normalized`"
                     },
                     {
                       "name": "operator_normalized",
@@ -1358,6 +1554,12 @@
             ],
             "spec": {
               "version": 2,
+              "mark": {
+                "colors": [
+                  "#14B8A6"
+                ],
+                "shape": "diamond"
+              },
               "widgetType": "symbol-map",
               "encodings": {
                 "coordinates": {
@@ -1366,6 +1568,35 @@
                   },
                   "longitude": {
                     "fieldName": "longitude"
+                  }
+                },
+                "color": {
+                  "fieldName": "brand_normalized",
+                  "displayName": "Marcas",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "YPF",
+                        "color": "#38BDF8"
+                      },
+                      {
+                        "value": "BANDERA BLANCA",
+                        "color": "#94A3B8"
+                      },
+                      {
+                        "value": "SHELL",
+                        "color": "#FACC15"
+                      },
+                      {
+                        "value": "AXION",
+                        "color": "#C084FC"
+                      },
+                      {
+                        "value": "PUMA",
+                        "color": "#34D399"
+                      }
+                    ]
                   }
                 },
                 "extra": [
@@ -1397,6 +1628,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1438,6 +1674,11 @@
                 }
               },
               "version": 3,
+              "mark": {
+                "colors": [
+                  "#14B8A6"
+                ]
+              },
               "widgetType": "bar",
               "encodings": {
                 "x": {
@@ -1445,6 +1686,7 @@
                   "axis": {
                     "title": "Estaciones"
                   },
+                  "displayName": "Estaciones",
                   "scale": {
                     "type": "quantitative"
                   }
@@ -1454,6 +1696,7 @@
                   "axis": {
                     "title": "Provincias"
                   },
+                  "displayName": "Provincia",
                   "scale": {
                     "type": "categorical"
                   }
@@ -1461,6 +1704,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1502,6 +1750,11 @@
                 }
               },
               "version": 3,
+              "mark": {
+                "colors": [
+                  "#F59E0B"
+                ]
+              },
               "widgetType": "bar",
               "encodings": {
                 "x": {
@@ -1525,6 +1778,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1653,6 +1911,11 @@
               "data": {
                 "queryName": "main_query"
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -1701,6 +1964,11 @@
                     "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede06c9d1fdf9a462f249f166277_province_name"
                   }
                 ]
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1751,6 +2019,11 @@
                   }
                 ]
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -1785,6 +2058,11 @@
                   ],
                   "fields": []
                 }
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1825,11 +2103,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_fuels)"
+                  "fieldName": "sum(total_fuels)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1870,11 +2156,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_stations)"
+                  "fieldName": "sum(total_stations)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1915,11 +2209,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(total_observations)"
+                  "fieldName": "sum(total_observations)",
+                  "style": {
+                    "foreground": "#38BDF8"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -1960,11 +2262,19 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "sum(information_coverage_pct)"
+                  "fieldName": "sum(information_coverage_pct)",
+                  "style": {
+                    "foreground": "#F59E0B"
+                  }
                 }
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -2037,15 +2347,15 @@
                     "mappings": [
                       {
                         "value": "Disponible",
-                        "color": "#0D9488"
+                        "color": "#34D399"
                       },
                       {
                         "value": "No disponible",
-                        "color": "#DC2626"
+                        "color": "#F87171"
                       },
                       {
                         "value": "Sin información",
-                        "color": "#94A3B8"
+                        "color": "#64748B"
                       }
                     ]
                   }
@@ -2053,6 +2363,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -2096,7 +2411,7 @@
               "version": 3,
               "mark": {
                 "colors": [
-                  "#2563EB"
+                  "#14B8A6"
                 ]
               },
               "widgetType": "bar",
@@ -2122,6 +2437,11 @@
               },
               "data": {
                 "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -2235,6 +2555,11 @@
               "data": {
                 "queryName": "main_query"
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -2283,6 +2608,11 @@
                     "queryName": "dashboards/01f1eddf8c0717e6a637ebf27c50c9f7/datasets/01f1ede087611a45aeb75e341abdb8e2_province_name"
                   }
                 ]
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
               }
             }
           },
@@ -2333,6 +2663,11 @@
                   }
                 ]
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -2382,6 +2717,11 @@
                   }
                 ]
               }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "dark": "#172334"
+              }
             }
           },
           "position": {
@@ -2398,7 +2738,23 @@
   ],
   "uiSettings": {
     "theme": {
-      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+      "canvasBackgroundColor": {
+        "light": "#FAFAFB",
+        "dark": "#0B1220"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "widgetHeaderAlignment": "LEFT"
     },
     "applyModeEnabled": false
   }
